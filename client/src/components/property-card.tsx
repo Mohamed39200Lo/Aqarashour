@@ -22,7 +22,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
   return (
     <Card className="overflow-hidden hover-elevate transition-all duration-300 group" data-testid={`card-property-${property.id}`}>
-      <Link href={`/property/${property.id}`}>
+      <Link href={`/property/${property.id}`} data-testid={`link-property-${property.id}`}>
         <div className="relative aspect-[4/3] overflow-hidden">
           <img 
             src={property.image} 
@@ -44,7 +44,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
       </Link>
 
       <div className="p-6 space-y-4">
-        <Link href={`/property/${property.id}`}>
+        <Link href={`/property/${property.id}`} data-testid={`link-title-${property.id}`}>
           <h3 className="text-xl font-bold text-foreground line-clamp-2 hover:text-primary transition-colors" data-testid={`text-title-${property.id}`}>
             {property.title}
           </h3>
