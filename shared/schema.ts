@@ -12,6 +12,8 @@ export const properties = pgTable("properties", {
   street: integer("street").notNull(), // عرض الشارع بالمتر
   facing: text("facing").notNull(), // الواجهة: شرقي، غربي، شمالي، جنوبي
   location: text("location").notNull(), // الموقع/المخطط
+  region: text("region").notNull(), // المنطقة: شمال الرياض، جنوب الرياض، شرق الرياض، غرب الرياض
+  neighborhood: text("neighborhood").notNull(), // الحي
   status: text("status").notNull().default("متاح"), // متاح، محجوز، مباع
   image: text("image").notNull(), // رابط الصورة
   type: text("type").notNull(), // أرض، دور، فيلا، شقة
@@ -37,9 +39,18 @@ export const propertyFiltersSchema = z.object({
   maxPrice: z.number().optional(),
   location: z.string().optional(),
   facing: z.string().optional(),
-  status: z.string().optional(),
+  region: z.string().optional(),
+  neighborhood: z.string().optional(),
   type: z.string().optional(),
   sortBy: z.enum(["price_asc", "price_desc", "area_asc", "area_desc"]).optional(),
 });
 
 export type PropertyFilters = z.infer<typeof propertyFiltersSchema>;
+
+// Neighborhoods by region
+export const neighborhoodsByRegion: Record<string, string[]> = {
+  "شمال الرياض": ["حي الخير", "حي الياسمين", "حي النرجس", "حي الملقا", "حي العارض"],
+  "جنوب الرياض": ["حي المونسية", "حي عرقة", "حي الدار البيضاء", "حي الشفا"],
+  "شرق الرياض": ["حي الروضة", "حي الريان", "حي النسيم", "حي المرسلات"],
+  "غرب الرياض": ["حي الشفاء", "حي الربيع", "حي الورود", "حي الندى"],
+};

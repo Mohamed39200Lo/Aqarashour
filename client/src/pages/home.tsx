@@ -42,7 +42,7 @@ export default function HomePage() {
           <div className="flex items-center justify-between mb-16">
             <div className="flex items-center gap-3">
               <Building2 className="h-10 w-10 text-white" />
-              <h1 className="text-2xl md:text-3xl font-bold text-white">فرص عقارية</h1>
+              <h1 className="text-2xl md:text-3xl font-bold text-white">الطخيم العالميه للعقارات</h1>
             </div>
             <div className="flex items-center gap-2">
               <ThemeToggle />
@@ -170,7 +170,7 @@ export default function HomePage() {
               </Button>
             </div>
             <p className="text-sm text-muted-foreground">
-              © 2024 فرص عقارية. جميع الحقوق محفوظة.
+              © 2024 الطخيم العالميه للعقارات. جميع الحقوق محفوظة.
             </p>
           </div>
         </div>
