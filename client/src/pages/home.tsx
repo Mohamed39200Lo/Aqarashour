@@ -60,7 +60,7 @@ export default function HomePage() {
             <h2 className="text-4xl md:text-6xl font-bold text-white leading-tight">
               أفضل العروض العقارية
               <br />
-              في مخطط الخير
+              في الرياض 
             </h2>
             <p className="text-xl md:text-2xl text-white/90">
               استفد من عروضنا الحصرية على العقارات والأراضي بأسعار تنافسية
