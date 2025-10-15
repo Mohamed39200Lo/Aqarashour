@@ -22,8 +22,8 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { insertPropertySchema, type Property, type InsertProperty } from "@shared/schema";
-import { useState } from "react";
+import { insertPropertySchema, type Property, type InsertProperty, neighborhoodsByRegion } from "@shared/schema";
+import { useState, useEffect } from "react";
 
 interface AdminPropertyFormProps {
   property: Property | null;
@@ -33,22 +33,43 @@ interface AdminPropertyFormProps {
 export function AdminPropertyForm({ property, onClose }: AdminPropertyFormProps) {
   const { toast } = useToast();
   const [imagePreview, setImagePreview] = useState<string>(property?.image || "");
+  const [selectedRegion, setSelectedRegion] = useState<string>(property?.region || "");
 
   const form = useForm<InsertProperty>({
     resolver: zodResolver(insertPropertySchema),
     defaultValues: property || {
       title: "",
       description: "",
-      area: 0,
-      price: 0,
-      street: 15,
+      area: undefined as any,
+      price: undefined as any,
+      street: undefined as any,
       facing: "شرقي",
       location: "",
+      region: "",
+      neighborhood: "",
       status: "متاح",
       image: "",
       type: "أرض",
     },
   });
+
+  // Get available neighborhoods based on selected region
+  const availableNeighborhoods = selectedRegion && selectedRegion !== "" 
+    ? neighborhoodsByRegion[selectedRegion] || []
+    : [];
+
+  // Watch region field changes
+  const watchRegion = form.watch("region");
+  
+  useEffect(() => {
+    if (watchRegion && watchRegion !== selectedRegion) {
+      setSelectedRegion(watchRegion);
+      // Reset neighborhood when region changes
+      if (!property) {
+        form.setValue("neighborhood", "");
+      }
+    }
+  }, [watchRegion, selectedRegion, form, property]);
 
   const createMutation = useMutation({
     mutationFn: (data: InsertProperty) => apiRequest("POST", "/api/properties", data),
@@ -208,6 +229,57 @@ export function AdminPropertyForm({ property, onClose }: AdminPropertyFormProps)
 
               <FormField
                 control={form.control}
+                name="region"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>المنطقة *</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-region">
+                          <SelectValue placeholder="اختر المنطقة" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="شمال الرياض">شمال الرياض</SelectItem>
+                        <SelectItem value="جنوب الرياض">جنوب الرياض</SelectItem>
+                        <SelectItem value="شرق الرياض">شرق الرياض</SelectItem>
+                        <SelectItem value="غرب الرياض">غرب الرياض</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="neighborhood"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>الحي *</FormLabel>
+                    <Select 
+                      onValueChange={field.onChange} 
+                      defaultValue={field.value}
+                      disabled={!selectedRegion || availableNeighborhoods.length === 0}
+                    >
+                      <FormControl>
+                        <SelectTrigger data-testid="select-neighborhood">
+                          <SelectValue placeholder="اختر الحي" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {availableNeighborhoods.map((n) => (
+                          <SelectItem key={n} value={n}>{n}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="type"
                 render={({ field }) => (
                   <FormItem>
@@ -241,7 +313,8 @@ export function AdminPropertyForm({ property, onClose }: AdminPropertyFormProps)
                         type="number" 
                         placeholder="300" 
                         {...field}
-                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        value={field.value || ""}
+                        onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
                         data-testid="input-area"
                       />
                     </FormControl>
@@ -261,7 +334,8 @@ export function AdminPropertyForm({ property, onClose }: AdminPropertyFormProps)
                         type="number" 
                         placeholder="750000" 
                         {...field}
-                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        value={field.value || ""}
+                        onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
                         data-testid="input-price"
                       />
                     </FormControl>
@@ -281,7 +355,8 @@ export function AdminPropertyForm({ property, onClose }: AdminPropertyFormProps)
                         type="number" 
                         placeholder="20" 
                         {...field}
-                        onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        value={field.value || ""}
+                        onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
                         data-testid="input-street"
                       />
                     </FormControl>

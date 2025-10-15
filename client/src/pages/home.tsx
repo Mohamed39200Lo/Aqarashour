@@ -20,7 +20,8 @@ export default function HomePage() {
   if (filters.maxPrice) queryString.set('maxPrice', filters.maxPrice.toString());
   if (filters.location) queryString.set('location', filters.location);
   if (filters.facing) queryString.set('facing', filters.facing);
-  if (filters.status) queryString.set('status', filters.status);
+  if (filters.region) queryString.set('region', filters.region);
+  if (filters.neighborhood) queryString.set('neighborhood', filters.neighborhood);
   if (filters.type) queryString.set('type', filters.type);
   if (filters.sortBy) queryString.set('sortBy', filters.sortBy);
 

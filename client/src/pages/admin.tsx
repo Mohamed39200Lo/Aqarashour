@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Plus, Pencil, Trash2, ArrowRight, Building2 } from "lucide-react";
+import { Plus, Pencil, Trash2, ArrowRight, Building2, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -23,6 +24,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Property } from "@shared/schema";
@@ -35,11 +43,54 @@ const statusColors = {
   "مباع": "bg-muted text-muted-foreground"
 };
 
+const ADMIN_CODE = "777222";
+const AUTH_KEY = "admin_authenticated";
+
 export default function AdminPage() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [authCode, setAuthCode] = useState("");
+  const [authError, setAuthError] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProperty, setEditingProperty] = useState<Property | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const { toast } = useToast();
+
+  // Check authentication on mount
+  useEffect(() => {
+    const stored = localStorage.getItem(AUTH_KEY);
+    if (stored === "true") {
+      setIsAuthenticated(true);
+    }
+  }, []);
+
+  const handleAuth = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (authCode === ADMIN_CODE) {
+      setIsAuthenticated(true);
+      localStorage.setItem(AUTH_KEY, "true");
+      setAuthError(false);
+      toast({
+        title: "تم تسجيل الدخول بنجاح",
+        description: "مرحباً بك في لوحة التحكم",
+      });
+    } else {
+      setAuthError(true);
+      toast({
+        title: "خطأ",
+        description: "رمز الدخول غير صحيح",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    localStorage.removeItem(AUTH_KEY);
+    toast({
+      title: "تم تسجيل الخروج",
+      description: "تم تسجيل الخروج بنجاح",
+    });
+  };
 
   const { data: properties = [], isLoading } = useQuery<Property[]>({
     queryKey: ["/api/properties"],
@@ -81,6 +132,52 @@ export default function AdminPage() {
     setEditingProperty(null);
   };
 
+  // Show login dialog if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <Card className="max-w-md w-full p-8">
+          <div className="text-center mb-6">
+            <div className="flex justify-center mb-4">
+              <div className="h-16 w-16 bg-primary/10 rounded-full flex items-center justify-center">
+                <Lock className="h-8 w-8 text-primary" />
+              </div>
+            </div>
+            <h1 className="text-2xl font-bold mb-2">لوحة التحكم</h1>
+            <p className="text-muted-foreground">أدخل رمز الدخول للوصول إلى لوحة التحكم</p>
+          </div>
+          <form onSubmit={handleAuth} className="space-y-4">
+            <div>
+              <Input
+                type="password"
+                placeholder="رمز الدخول"
+                value={authCode}
+                onChange={(e) => {
+                  setAuthCode(e.target.value);
+                  setAuthError(false);
+                }}
+                className={authError ? "border-destructive" : ""}
+                data-testid="input-auth-code"
+                autoFocus
+              />
+              {authError && (
+                <p className="text-sm text-destructive mt-2">رمز الدخول غير صحيح</p>
+              )}
+            </div>
+            <Button type="submit" className="w-full" data-testid="button-login">
+              دخول
+            </Button>
+            <Link href="/">
+              <Button variant="outline" className="w-full" data-testid="button-back-home">
+                العودة للرئيسية
+              </Button>
+            </Link>
+          </form>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -99,7 +196,12 @@ export default function AdminPage() {
                 <h1 className="text-xl font-bold">لوحة التحكم</h1>
               </div>
             </div>
-            <ThemeToggle />
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={handleLogout} data-testid="button-logout">
+                تسجيل الخروج
+              </Button>
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </header>

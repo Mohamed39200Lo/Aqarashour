@@ -1,8 +1,21 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertPropertySchema, propertyFiltersSchema } from "@shared/schema";
 import { ZodError } from "zod";
+
+const ADMIN_CODE = "777222";
+
+// Middleware to verify admin access
+function verifyAdminAuth(req: Request, res: Response, next: NextFunction) {
+  const authCode = req.headers['x-admin-code'] as string;
+  
+  if (!authCode || authCode !== ADMIN_CODE) {
+    return res.status(401).json({ error: "Unauthorized: Invalid admin code" });
+  }
+  
+  next();
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all properties with optional filters
@@ -15,7 +28,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         maxPrice: req.query.maxPrice ? Number(req.query.maxPrice) : undefined,
         location: req.query.location as string | undefined,
         facing: req.query.facing as string | undefined,
-        status: req.query.status as string | undefined,
+        region: req.query.region as string | undefined,
+        neighborhood: req.query.neighborhood as string | undefined,
         type: req.query.type as string | undefined,
         sortBy: req.query.sortBy as any,
       });
@@ -44,8 +58,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create new property
-  app.post("/api/properties", async (req, res) => {
+  // Create new property (protected)
+  app.post("/api/properties", verifyAdminAuth, async (req, res) => {
     try {
       const validatedData = insertPropertySchema.parse(req.body);
       const property = await storage.createProperty(validatedData);
@@ -59,8 +73,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update property
-  app.put("/api/properties/:id", async (req, res) => {
+  // Update property (protected)
+  app.put("/api/properties/:id", verifyAdminAuth, async (req, res) => {
     try {
       const validatedData = insertPropertySchema.partial().parse(req.body);
       const property = await storage.updateProperty(req.params.id, validatedData);
@@ -79,8 +93,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Delete property
-  app.delete("/api/properties/:id", async (req, res) => {
+  // Delete property (protected)
+  app.delete("/api/properties/:id", verifyAdminAuth, async (req, res) => {
     try {
       const success = await storage.deleteProperty(req.params.id);
       

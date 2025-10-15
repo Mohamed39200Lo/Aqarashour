@@ -1,5 +1,6 @@
 import { type Property, type InsertProperty, type PropertyFilters } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { MongoClient, Db, Collection } from "mongodb";
 
 export interface IStorage {
   // Properties CRUD
@@ -19,110 +20,8 @@ export class MemStorage implements IStorage {
   }
 
   private seedData() {
-    // Add sample properties
-    const sampleProperties: InsertProperty[] = [
-      {
-        title: "للبيع أرض 288 متر في مخطط الخير الأمراء 3537",
-        description: "أرض سكنية مميزة في موقع استراتيجي بمخطط الخير، قريبة من جميع الخدمات والمرافق الحيوية. الأرض منظمة ومستوية وجاهزة للبناء.",
-        area: 288,
-        price: 550000,
-        street: 20,
-        facing: "شرقي",
-        location: "مخطط الخير 3537",
-        status: "متاح",
-        image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800",
-        type: "أرض",
-      },
-      {
-        title: "دور أول للبيع في حي الخير - شمال الرياض",
-        description: "دور أول ممتاز في موقع راقي، يتميز بالتصميم العصري والمساحات الواسعة. قريب من المدارس والمستشفيات ومراكز التسوق.",
-        area: 141,
-        price: 750000,
-        street: 20,
-        facing: "شرقي",
-        location: "حي الخير",
-        status: "متاح",
-        image: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800",
-        type: "دور",
-      },
-      {
-        title: "للبيع أرض 375 متر في مخطط الخير الأمراء 3540",
-        description: "فرصة استثمارية مميزة، أرض بمساحة ممتازة في مخطط معتمد ومنظم. موقع حيوي قريب من الطرق الرئيسية.",
-        area: 375,
-        price: 680000,
-        street: 20,
-        facing: "جنوبي",
-        location: "مخطط الخير 3540",
-        status: "متاح",
-        image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800",
-        type: "أرض",
-      },
-      {
-        title: "دور ثاني للبيع في حي الخير - شمال الرياض",
-        description: "دور ثاني بمواصفات عالية، يوفر إطلالة رائعة وتهوية ممتازة. تشطيبات فاخرة ومساحات مريحة.",
-        area: 64,
-        price: 550000,
-        street: 20,
-        facing: "شرقي",
-        location: "حي الخير",
-        status: "محجوز",
-        image: "https://images.unsplash.com/photo-1593604340846-4fbe9763a8f3?w=800",
-        type: "دور",
-      },
-      {
-        title: "للبيع أرض 390 متر في مخطط الخير الأمراء 3538",
-        description: "أرض ممتازة بموقع مثالي، مناسبة لبناء فيلا سكنية فاخرة. المخطط منظم ومعتمد من الجهات المختصة.",
-        area: 390,
-        price: 700000,
-        street: 20,
-        facing: "غربي",
-        location: "مخطط الخير 3538",
-        status: "متاح",
-        image: "https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800",
-        type: "أرض",
-      },
-      {
-        title: "دور أرضي للبيع في حي الخير - شمال الرياض",
-        description: "دور أرضي واسع مع حديقة خاصة، مثالي للعائلات الكبيرة. يتميز بالخصوصية والراحة التامة.",
-        area: 132,
-        price: 850000,
-        street: 20,
-        facing: "شرقي",
-        location: "حي الخير",
-        status: "متاح",
-        image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800",
-        type: "دور",
-      },
-      {
-        title: "فيلا فاخرة للبيع في مخطط الخير",
-        description: "فيلا راقية بتصميم معماري حديث، تشطيبات سوبر ديلوكس، 5 غرف نوم ماستر، مجلس رجال ونساء، صالة واسعة مع حديقة.",
-        area: 450,
-        price: 1950000,
-        street: 30,
-        facing: "شمالي",
-        location: "مخطط الخير",
-        status: "متاح",
-        image: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800",
-        type: "فيلا",
-      },
-      {
-        title: "أرض تجارية مميزة على شارع رئيسي",
-        description: "أرض تجارية على شارع رئيسي بموقع استراتيجي، مثالية للاستثمار التجاري أو بناء مجمع تجاري.",
-        area: 800,
-        price: 3200000,
-        street: 60,
-        facing: "شمالي",
-        location: "مخطط الخير التجاري",
-        status: "متاح",
-        image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800",
-        type: "أرض",
-      },
-    ];
-
-    sampleProperties.forEach((prop) => {
-      const id = randomUUID();
-      this.properties.set(id, { ...prop, id });
-    });
+    // Sample data removed - MongoDB will be the primary storage
+    // No seed data needed for in-memory storage as it won't be used
   }
 
   async getAllProperties(filters?: PropertyFilters): Promise<Property[]> {
@@ -155,10 +54,6 @@ export class MemStorage implements IStorage {
         properties = properties.filter(p => p.facing === filters.facing);
       }
 
-      // Filter by status
-      if (filters.status && filters.status !== "all") {
-        properties = properties.filter(p => p.status === filters.status);
-      }
 
       // Filter by type
       if (filters.type && filters.type !== "all") {
@@ -193,7 +88,7 @@ export class MemStorage implements IStorage {
 
   async createProperty(insertProperty: InsertProperty): Promise<Property> {
     const id = randomUUID();
-    const property: Property = { ...insertProperty, id };
+    const property: Property = { ...insertProperty, id, status: insertProperty.status || "متاح" };
     this.properties.set(id, property);
     return property;
   }
@@ -212,4 +107,193 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// MongoDB Storage Implementation
+export class MongoStorage implements IStorage {
+  private client: MongoClient;
+  private db: Db | null = null;
+  private properties: Collection<Property> | null = null;
+  private isConnected: boolean = false;
+
+  constructor() {
+    const uri = process.env.MONGODB_URI;
+    if (!uri) {
+      throw new Error("MONGODB_URI environment variable is not set");
+    }
+    
+    this.client = new MongoClient(uri, {
+      maxPoolSize: 10,
+      minPoolSize: 2,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
+    
+    this.connect();
+  }
+
+  private async connect(): Promise<void> {
+    try {
+      await this.client.connect();
+      this.db = this.client.db("aqarashour");
+      this.properties = this.db.collection<Property>("properties");
+      
+      // Create indexes for better performance
+      await this.properties.createIndex({ region: 1, neighborhood: 1 });
+      await this.properties.createIndex({ price: 1 });
+      await this.properties.createIndex({ area: 1 });
+      await this.properties.createIndex({ type: 1 });
+      
+      this.isConnected = true;
+      console.log("✅ MongoDB connected successfully");
+    } catch (error) {
+      console.error("❌ MongoDB connection error:", error);
+      this.isConnected = false;
+      // Retry connection after 5 seconds
+      setTimeout(() => this.connect(), 5000);
+    }
+  }
+
+  private async ensureConnection(): Promise<void> {
+    if (!this.isConnected || !this.properties) {
+      await this.connect();
+    }
+  }
+
+  async getAllProperties(filters?: PropertyFilters): Promise<Property[]> {
+    await this.ensureConnection();
+    if (!this.properties) return [];
+
+    try {
+      const query: any = {};
+
+      // Build query filters
+      if (filters) {
+        if (filters.minArea !== undefined || filters.maxArea !== undefined) {
+          query.area = {};
+          if (filters.minArea !== undefined) query.area.$gte = filters.minArea;
+          if (filters.maxArea !== undefined) query.area.$lte = filters.maxArea;
+        }
+
+        if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+          query.price = {};
+          if (filters.minPrice !== undefined) query.price.$gte = filters.minPrice;
+          if (filters.maxPrice !== undefined) query.price.$lte = filters.maxPrice;
+        }
+
+        if (filters.location && filters.location !== "all") {
+          query.location = filters.location;
+        }
+
+        if (filters.facing && filters.facing !== "all") {
+          query.facing = filters.facing;
+        }
+
+        if (filters.region && filters.region !== "all") {
+          query.region = filters.region;
+        }
+
+        if (filters.neighborhood && filters.neighborhood !== "all") {
+          query.neighborhood = filters.neighborhood;
+        }
+
+        if (filters.type && filters.type !== "all") {
+          query.type = filters.type;
+        }
+      }
+
+      // Build sort options
+      let sortOptions: any = {};
+      if (filters?.sortBy) {
+        switch (filters.sortBy) {
+          case "price_asc":
+            sortOptions = { price: 1 };
+            break;
+          case "price_desc":
+            sortOptions = { price: -1 };
+            break;
+          case "area_asc":
+            sortOptions = { area: 1 };
+            break;
+          case "area_desc":
+            sortOptions = { area: -1 };
+            break;
+        }
+      }
+
+      const properties = await this.properties
+        .find(query)
+        .sort(sortOptions)
+        .toArray();
+
+      return properties.map(({ _id, ...property }) => property as Property);
+    } catch (error) {
+      console.error("Error fetching properties:", error);
+      return [];
+    }
+  }
+
+  async getPropertyById(id: string): Promise<Property | undefined> {
+    await this.ensureConnection();
+    if (!this.properties) return undefined;
+
+    try {
+      const property = await this.properties.findOne({ id });
+      if (!property) return undefined;
+      const { _id, ...propertyData } = property;
+      return propertyData as Property;
+    } catch (error) {
+      console.error("Error fetching property by ID:", error);
+      return undefined;
+    }
+  }
+
+  async createProperty(insertProperty: InsertProperty): Promise<Property> {
+    await this.ensureConnection();
+    if (!this.properties) throw new Error("Database not connected");
+
+    try {
+      const id = randomUUID();
+      const property: Property = { ...insertProperty, id, status: insertProperty.status || "متاح" };
+      await this.properties.insertOne(property as any);
+      return property;
+    } catch (error) {
+      console.error("Error creating property:", error);
+      throw error;
+    }
+  }
+
+  async updateProperty(id: string, updateData: Partial<InsertProperty>): Promise<Property | undefined> {
+    await this.ensureConnection();
+    if (!this.properties) return undefined;
+
+    try {
+      const result = await this.properties.findOneAndUpdate(
+        { id },
+        { $set: updateData },
+        { returnDocument: "after" }
+      );
+
+      if (!result) return undefined;
+      const { _id, ...propertyData } = result;
+      return propertyData as Property;
+    } catch (error) {
+      console.error("Error updating property:", error);
+      return undefined;
+    }
+  }
+
+  async deleteProperty(id: string): Promise<boolean> {
+    await this.ensureConnection();
+    if (!this.properties) return false;
+
+    try {
+      const result = await this.properties.deleteOne({ id });
+      return result.deletedCount === 1;
+    } catch (error) {
+      console.error("Error deleting property:", error);
+      return false;
+    }
+  }
+}
+
+// Use MongoDB storage
+export const storage = new MongoStorage();

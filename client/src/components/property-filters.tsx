@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
 import type { PropertyFilters } from "@shared/schema";
+import { neighborhoodsByRegion } from "@shared/schema";
 
 interface PropertyFiltersProps {
   onFiltersChange: (filters: PropertyFilters) => void;
@@ -15,8 +16,21 @@ export function PropertyFiltersComponent({ onFiltersChange, propertiesCount }: P
   const [priceRange, setPriceRange] = useState<[number, number]>([550000, 3800000]);
   const [location, setLocation] = useState<string>("");
   const [facing, setFacing] = useState<string>("");
-  const [status, setStatus] = useState<string>("");
+  const [region, setRegion] = useState<string>("");
+  const [neighborhood, setNeighborhood] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("");
+
+  // Get available neighborhoods for selected region
+  const availableNeighborhoods = region && region !== "all" 
+    ? neighborhoodsByRegion[region] || []
+    : [];
+
+  // Reset neighborhood when region changes
+  useEffect(() => {
+    if (region && region !== "all") {
+      setNeighborhood("");
+    }
+  }, [region]);
 
   useEffect(() => {
     const filters: PropertyFilters = {
@@ -28,18 +42,20 @@ export function PropertyFiltersComponent({ onFiltersChange, propertiesCount }: P
 
     if (location) filters.location = location;
     if (facing) filters.facing = facing;
-    if (status) filters.status = status;
+    if (region) filters.region = region;
+    if (neighborhood) filters.neighborhood = neighborhood;
     if (sortBy) filters.sortBy = sortBy as any;
 
     onFiltersChange(filters);
-  }, [areaRange, priceRange, location, facing, status, sortBy, onFiltersChange]);
+  }, [areaRange, priceRange, location, facing, region, neighborhood, sortBy, onFiltersChange]);
 
   const resetFilters = () => {
     setAreaRange([64, 1324]);
     setPriceRange([550000, 3800000]);
     setLocation("");
     setFacing("");
-    setStatus("");
+    setRegion("");
+    setNeighborhood("");
     setSortBy("");
   };
 
@@ -88,7 +104,40 @@ export function PropertyFiltersComponent({ onFiltersChange, propertiesCount }: P
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label className="text-sm font-medium mb-2 block">المنطقة</label>
+          <Select value={region} onValueChange={setRegion}>
+            <SelectTrigger data-testid="select-region">
+              <SelectValue placeholder="اختر المنطقة" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">الكل</SelectItem>
+              <SelectItem value="شمال الرياض">شمال الرياض</SelectItem>
+              <SelectItem value="جنوب الرياض">جنوب الرياض</SelectItem>
+              <SelectItem value="شرق الرياض">شرق الرياض</SelectItem>
+              <SelectItem value="غرب الرياض">غرب الرياض</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {region && region !== "all" && availableNeighborhoods.length > 0 && (
+          <div>
+            <label className="text-sm font-medium mb-2 block">الحي</label>
+            <Select value={neighborhood} onValueChange={setNeighborhood}>
+              <SelectTrigger data-testid="select-neighborhood">
+                <SelectValue placeholder="اختر الحي" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">جميع الأحياء</SelectItem>
+                {availableNeighborhoods.map((n) => (
+                  <SelectItem key={n} value={n}>{n}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-4">
           <div>
             <label className="text-sm font-medium mb-2 block">الواجهة</label>
             <Select value={facing} onValueChange={setFacing}>
@@ -101,21 +150,6 @@ export function PropertyFiltersComponent({ onFiltersChange, propertiesCount }: P
                 <SelectItem value="غربي">غربي</SelectItem>
                 <SelectItem value="شمالي">شمالي</SelectItem>
                 <SelectItem value="جنوبي">جنوبي</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div>
-            <label className="text-sm font-medium mb-2 block">الحالة</label>
-            <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger data-testid="select-status">
-                <SelectValue placeholder="اختر الحالة" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">الكل</SelectItem>
-                <SelectItem value="متاح">متاح</SelectItem>
-                <SelectItem value="محجوز">محجوز</SelectItem>
-                <SelectItem value="مباع">مباع</SelectItem>
               </SelectContent>
             </Select>
           </div>

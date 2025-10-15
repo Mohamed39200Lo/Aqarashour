@@ -7,14 +7,28 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+const ADMIN_CODE = "777222";
+const AUTH_KEY = "admin_authenticated";
+
 export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
+  // Check if user is authenticated as admin (for write operations)
+  const isAuthenticated = localStorage.getItem(AUTH_KEY) === "true";
+  const isWriteOperation = ["POST", "PUT", "DELETE"].includes(method);
+  
+  const headers: Record<string, string> = data ? { "Content-Type": "application/json" } : {};
+  
+  // Add admin code header for authenticated write operations
+  if (isWriteOperation && isAuthenticated) {
+    headers["x-admin-code"] = ADMIN_CODE;
+  }
+  
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers,
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
